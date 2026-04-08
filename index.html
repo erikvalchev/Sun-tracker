@@ -396,7 +396,7 @@ function loop(){
   const times=SunCalc.getTimes(now,lat,lng);
 
   const sunAzDeg=sun.azimuth*180/Math.PI;
-  const sunCompass=(sunAzDeg+180+360)%360;
+  const sunCompass=(sunAzDeg+360)%360;
   const sunElDeg=sun.altitude*180/Math.PI;
   const curHead=gyroActive?heading:touchHeading;
 
@@ -449,7 +449,7 @@ function drawScene(sunAz,sunEl,camH){
   while(dAz<-180)dAz+=360;
 
   const sx=W/2+(dAz/hFov)*W;
-  const pitch=gyroActive?(devicePitch-45):15;
+  const pitch=gyroActive?(90-devicePitch):0;
   const sy=H/2-((sunEl-pitch)/vFov)*H;
 
   // Horizon
@@ -484,7 +484,7 @@ function drawScene(sunAz,sunEl,camH){
   for(let m=0;m<1440;m+=5){
     const t=new Date(sod.getTime()+m*60000);
     const sp=SunCalc.getPosition(t,lat,lng);
-    const spAz=(sp.azimuth*180/Math.PI+180+360)%360;
+    const spAz=(sp.azimuth*180/Math.PI+360)%360;
     const spEl=sp.altitude*180/Math.PI;
     let da=spAz-camH;while(da>180)da-=360;while(da<-180)da+=360;
     const px=W/2+(da/hFov)*W,py=H/2-((spEl-pitch)/vFov)*H;
@@ -498,7 +498,7 @@ function drawScene(sunAz,sunEl,camH){
     const tt=SunCalc.getTimes(base,lat,lng)[ev.k];
     if(isNaN(tt.getTime()))return;
     const sp=SunCalc.getPosition(tt,lat,lng);
-    const spAz=(sp.azimuth*180/Math.PI+180+360)%360;
+    const spAz=(sp.azimuth*180/Math.PI+360)%360;
     let da=spAz-camH;while(da>180)da-=360;while(da<-180)da+=360;
     const px=W/2+(da/hFov)*W;
     if(px>-50&&px<W+50){
