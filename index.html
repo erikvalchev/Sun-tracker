@@ -155,7 +155,7 @@ padding: 6px 12px; border-radius: 14px;
 .sun-info {
 position: fixed; bottom: 150px; left: 50%; transform: translateX(-50%);
 z-index: 10; display: none;
-background: var(–glass);
+background: rgba(10, 10, 30, 0.85);
 border: 1px solid var(–glass-border);
 -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
 border-radius: 18px; padding: 10px 20px;
@@ -272,6 +272,9 @@ font-size: 16px; padding: 14px 40px; border-radius: 50px;
   <div class="scrubber-labels">
     <span>−12ч</span><span>сега</span><span>+12ч</span>
   </div>
+  <div style="text-align:center;margin-top:10px;">
+    <button id="calibrate-btn" style="background:var(--glass);border:1px solid var(--glass-border);color:var(--sun-gold);font-family:-apple-system,sans-serif;font-size:11px;font-weight:600;padding:8px 16px;border-radius:14px;-webkit-appearance:none;">☀︎ Калибрирай — насочи към слънцето</button>
+  </div>
 </div>
 
 <script>
@@ -279,8 +282,11 @@ font-size: 16px; padding: 14px 40px; border-radius: 50px;
 const SunCalc=(function(){const r=Math.PI/180,dM=864e5,J70=2440588,J00=2451545,e=r*23.4397;function tJ(d){return d.valueOf()/dM-.5+J70}function fJ(j){return new Date((j+.5-J70)*dM)}function tD(d){return tJ(d)-J00}function ra(l,b){return Math.atan2(Math.sin(l)*Math.cos(e)-Math.tan(b)*Math.sin(e),Math.cos(l))}function dec(l,b){return Math.asin(Math.sin(b)*Math.cos(e)+Math.cos(b)*Math.sin(e)*Math.sin(l))}function az(H,p,d){return Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(p)-Math.tan(d)*Math.cos(p))}function alt(H,p,d){return Math.asin(Math.sin(p)*Math.sin(d)+Math.cos(p)*Math.cos(d)*Math.cos(H))}function st(d,l){return r*(280.16+360.9856235*d)-l}function sMA(d){return r*(357.5291+.98560028*d)}function eL(M){return M+r*(1.9148*Math.sin(M)+.02*Math.sin(2*M)+3e-4*Math.sin(3*M))+r*102.9372+Math.PI}function sC(d){const M=sMA(d),L=eL(M);return{dec:dec(L,0),ra:ra(L,0)}}function getPos(date,lat,lng){const lw=r*-lng,phi=r*lat,d=tD(date),c=sC(d),H=st(d,lw)-c.ra;return{azimuth:az(H,phi,c.dec)+Math.PI,altitude:alt(H,phi,c.dec)}}function jC(d,l){return Math.round(d-.0009-l/(2*Math.PI))}function aT(H,l,n){return .0009+(H+l)/(2*Math.PI)+n}function sTJ(ds,M,L){return J00+ds+.0053*Math.sin(M)-.0069*Math.sin(2*L)}function hA(h,p,d){return Math.acos((Math.sin(h)-Math.sin(p)*Math.sin(d))/(Math.cos(p)*Math.cos(d)))}function gSJ(h,l,p,dc,n,M,L){return sTJ(aT(hA(h,p,dc),l,n),M,L)}function getTimes(date,lat,lng){const lw=r*-lng,phi=r*lat,d=tD(date),n=jC(d,lw),ds=aT(0,lw,n),M=sMA(ds+J00-J70-.5),L=eL(M),dc=dec(L,0),Jn=sTJ(ds,M,L),h0=r*-.833,Js=gSJ(h0,lw,phi,dc,n,M,L),Jr=Jn-(Js-Jn);return{sunrise:fJ(Jr),sunset:fJ(Js),solarNoon:fJ(Jn)}}return{getPosition:getPos,getTimes}})();
 
 // ============ STATE ============
-let lat=null,lng=null,heading=0,devicePitch=0,timeOffsetMin=0;
+let lat=null,lng=null,heading=0,smoothHeading=0,devicePitch=0,smoothPitch=0,timeOffsetMin=0;
 let cameraActive=false,gyroActive=false,touchHeading=0;
+let calibrationOffset=0;
+const MAG_DECL=5.5; // magnetic declination Sofia ~5.5° east
+const SMOOTH=0.12; // low-pass filter strength
 
 const canvas=document.getElementById('overlay');
 const ctx=canvas.getContext('2d');
@@ -350,17 +356,43 @@ document.getElementById('start-btn').addEventListener('click', async function(){
     timeOffsetMin=parseInt(e.target.value);
   });
 
+  document.getElementById('calibrate-btn').addEventListener('click',()=>{
+    // When user points at sun and taps, calculate offset
+    const now=new Date(Date.now()+timeOffsetMin*60000);
+    const sun=SunCalc.getPosition(now,lat,lng);
+    const sunAz=(sun.azimuth*180/Math.PI+360)%360;
+    // The sun should be at center of screen, so heading should equal sunAz
+    calibrationOffset=(sunAz-heading+360)%360;
+    if(calibrationOffset>180) calibrationOffset-=360;
+    document.getElementById('calibrate-btn').textContent='✓ Калибрирано ('+calibrationOffset.toFixed(1)+'°)';
+    setTimeout(()=>{
+      document.getElementById('calibrate-btn').textContent='☀︎ Калибрирай — насочи към слънцето';
+    },3000);
+  });
+
   loop();
 });
 
 function setupGyro(){
   addEventListener('deviceorientation',(e)=>{
+    let raw=0;
     if(e.webkitCompassHeading!==undefined){
-      heading=e.webkitCompassHeading;
+      raw=e.webkitCompassHeading;
     }else if(e.alpha!==null){
-      heading=(360-e.alpha)%360;
+      raw=(360-e.alpha)%360;
     }
-    if(e.beta!==null) devicePitch=e.beta;
+    // Apply magnetic declination correction
+    raw=(raw+MAG_DECL+360)%360;
+    // Low-pass filter for heading (handle 0/360 wraparound)
+    let diff=raw-smoothHeading;
+    if(diff>180)diff-=360;if(diff<-180)diff+=360;
+    smoothHeading=(smoothHeading+diff*SMOOTH+360)%360;
+    heading=smoothHeading;
+    // Smooth pitch
+    if(e.beta!==null){
+      smoothPitch+=(e.beta-smoothPitch)*SMOOTH;
+      devicePitch=smoothPitch;
+    }
     if(!gyroActive){
       gyroActive=true;
       document.getElementById('status-dot').className='status-dot live';
@@ -398,7 +430,7 @@ function loop(){
   const sunAzDeg=sun.azimuth*180/Math.PI;
   const sunCompass=(sunAzDeg+360)%360;
   const sunElDeg=sun.altitude*180/Math.PI;
-  const curHead=gyroActive?heading:touchHeading;
+  const curHead=gyroActive?((heading+calibrationOffset+360)%360):touchHeading;
 
   // HUD
   document.getElementById('hud-az').textContent=sunCompass.toFixed(1)+'°';
