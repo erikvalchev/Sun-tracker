@@ -8,35 +8,32 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Sun Tracker</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600&family=Outfit:wght@300;400;600;700&display=swap');
-
-- { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
 :root {
 –sun-gold: #FFB800;
 –sun-glow: #FF8C00;
-–horizon: #1a1a2e;
-–glass: rgba(10, 10, 30, 0.65);
-–glass-border: rgba(255, 255, 255, 0.08);
+–glass: rgba(10, 10, 30, 0.7);
+–glass-border: rgba(255, 255, 255, 0.1);
 –text: #f0f0f0;
-–text-dim: rgba(255,255,255,0.45);
-–accent: #4ECDC4;
+–text-dim: rgba(255,255,255,0.5);
 }
 
 html, body {
 height: 100%; width: 100%;
 overflow: hidden;
-font-family: ‘Outfit’, sans-serif;
+font-family: -apple-system, BlinkMacSystemFont, ‘SF Pro Text’, ‘Helvetica Neue’, sans-serif;
 background: #000;
 color: var(–text);
 touch-action: manipulation;
 }
 
 /* Camera / Sky background */
-#camera { position: fixed; inset: 0; object-fit: cover; width: 100%; height: 100%; z-index: 0; }
+#camera { position: fixed; inset: 0; object-fit: cover; width: 100%; height: 100%; z-index: 0; display: none; }
 #sky-sim {
 position: fixed; inset: 0; z-index: 0;
-transition: background 0.8s;
+background: linear-gradient(to bottom, #0a1628 0%, #1a3a5c 50%, #4a90d9 100%);
+transition: background 1s ease;
 }
 
 /* Main canvas overlay */
@@ -51,131 +48,148 @@ position: fixed; inset: 0; z-index: 100;
 display: flex; flex-direction: column;
 align-items: center; justify-content: center;
 background: linear-gradient(160deg, #0a0a1e 0%, #1a1a3e 50%, #0a0a1e 100%);
-gap: 24px; padding: 40px;
+gap: 20px; padding: 40px;
 text-align: center;
 }
 #perm-screen.hidden { display: none; }
 #perm-screen h1 {
-font-size: 28px; font-weight: 700;
-background: linear-gradient(135deg, var(–sun-gold), var(–sun-glow));
--webkit-background-clip: text; -webkit-text-fill-color: transparent;
+font-size: 32px; font-weight: 700;
+color: var(–sun-gold);
 }
-#perm-screen p { color: var(–text-dim); font-size: 14px; line-height: 1.6; max-width: 300px; }
+#perm-screen p { color: var(–text-dim); font-size: 15px; line-height: 1.6; max-width: 300px; }
 #start-btn {
-background: linear-gradient(135deg, var(–sun-gold), var(–sun-glow));
-border: none; color: #000; font-family: ‘Outfit’; font-weight: 700;
-font-size: 16px; padding: 16px 48px; border-radius: 50px;
-cursor: pointer; letter-spacing: 0.5px;
-box-shadow: 0 4px 30px rgba(255, 184, 0, 0.3);
+background: var(–sun-gold);
+border: none; color: #000;
+font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+font-weight: 700;
+font-size: 17px; padding: 16px 52px; border-radius: 50px;
+cursor: pointer; letter-spacing: 0.3px;
+box-shadow: 0 4px 30px rgba(255, 184, 0, 0.4);
+-webkit-appearance: none;
 }
+#start-btn:active { transform: scale(0.96); }
 .sun-icon-big {
 width: 80px; height: 80px;
-background: radial-gradient(circle, var(–sun-gold) 30%, transparent 70%);
+background: var(–sun-gold);
 border-radius: 50%;
-box-shadow: 0 0 60px rgba(255, 184, 0, 0.5), 0 0 120px rgba(255, 140, 0, 0.2);
+box-shadow: 0 0 40px rgba(255, 184, 0, 0.6), 0 0 80px rgba(255, 140, 0, 0.3);
 }
 
 /* HUD */
 .hud-top {
 position: fixed; top: 0; left: 0; right: 0; z-index: 10;
-padding: 50px 20px 16px;
-background: linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, transparent 100%);
-display: flex; justify-content: space-between; align-items: flex-start;
+padding: 54px 20px 12px;
+background: linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, transparent 100%);
+display: none;
+justify-content: space-between; align-items: flex-start;
 }
-.hud-label { font-size: 10px; color: var(–text-dim); text-transform: uppercase; letter-spacing: 1.5px; font-family: ‘JetBrains Mono’; }
-.hud-value { font-size: 15px; font-weight: 600; margin-top: 2px; font-family: ‘JetBrains Mono’; font-weight: 300; }
-.hud-block { text-align: center; }
+.hud-label {
+font-size: 10px; color: var(–text-dim);
+text-transform: uppercase; letter-spacing: 1.2px;
+font-variant-numeric: tabular-nums;
+}
+.hud-value {
+font-size: 16px; font-weight: 600; margin-top: 2px;
+font-variant-numeric: tabular-nums;
+}
+.hud-block { text-align: center; min-width: 70px; }
 
 /* Compass strip */
 .compass-strip {
-position: fixed; top: 44px; left: 0; right: 0; z-index: 11;
+position: fixed; top: 46px; left: 0; right: 0; z-index: 11;
 height: 24px; overflow: hidden;
-display: flex; align-items: center; justify-content: center;
+display: none; align-items: center; justify-content: center;
 }
 .compass-strip canvas { width: 100%; height: 24px; }
 .compass-needle {
 position: absolute; top: 0; left: 50%; transform: translateX(-50%);
 width: 2px; height: 24px; background: var(–sun-gold);
-box-shadow: 0 0 8px rgba(255,184,0,0.5);
+box-shadow: 0 0 6px rgba(255,184,0,0.6);
 }
 
 /* Bottom controls */
 .controls {
 position: fixed; bottom: 0; left: 0; right: 0; z-index: 10;
-padding: 12px 20px 36px;
-background: linear-gradient(to top, rgba(0,0,0,0.75) 0%, transparent 100%);
+padding: 10px 20px calc(env(safe-area-inset-bottom, 20px) + 12px);
+background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 100%);
+display: none;
 }
 .time-display {
-text-align: center; margin-bottom: 10px;
-font-family: ‘JetBrains Mono’; font-size: 13px; font-weight: 300;
-color: var(–text);
+text-align: center; margin-bottom: 8px;
+font-size: 14px; font-weight: 500;
+font-variant-numeric: tabular-nums;
 }
-.time-display .offset { color: var(–sun-gold); font-size: 11px; margin-left: 6px; }
-.time-display .date-part { color: var(–text-dim); font-size: 11px; display: block; margin-top: 2px; }
+.time-display .offset { color: var(–sun-gold); font-size: 12px; margin-left: 4px; }
+.time-display .date-part { color: var(–text-dim); font-size: 12px; display: block; margin-top: 2px; }
 
-.scrubber-track {
-width: 100%; height: 44px; position: relative;
-display: flex; align-items: center;
-}
+.scrubber-wrap { position: relative; padding-right: 60px; }
 #time-scrubber {
 -webkit-appearance: none; appearance: none;
-width: 100%; height: 3px;
+width: 100%; height: 4px;
 background: rgba(255,255,255,0.15);
 border-radius: 2px; outline: none;
+margin: 16px 0;
 }
 #time-scrubber::-webkit-slider-thumb {
 -webkit-appearance: none; appearance: none;
-width: 24px; height: 24px; border-radius: 50%;
+width: 28px; height: 28px; border-radius: 50%;
 background: var(–sun-gold);
-box-shadow: 0 0 20px rgba(255,184,0,0.4);
-cursor: pointer;
+box-shadow: 0 0 16px rgba(255,184,0,0.5);
+border: 2px solid rgba(255,255,255,0.3);
 }
-
 .scrubber-labels {
 display: flex; justify-content: space-between;
-font-size: 10px; color: var(–text-dim);
-font-family: ‘JetBrains Mono’; margin-top: 4px;
+font-size: 11px; color: var(–text-dim);
 }
-
 .btn-now {
 position: absolute; right: 0; top: 50%; transform: translateY(-50%);
 background: var(–glass); border: 1px solid var(–glass-border);
-color: var(–sun-gold); font-family: ‘JetBrains Mono’; font-size: 10px;
-padding: 4px 10px; border-radius: 12px; cursor: pointer;
-letter-spacing: 1px;
+color: var(–sun-gold);
+font-family: -apple-system, sans-serif;
+font-size: 11px; font-weight: 600;
+padding: 6px 12px; border-radius: 14px;
+-webkit-appearance: none;
 }
 
 /* Sun info pill */
 .sun-info {
-position: fixed; bottom: 160px; left: 50%; transform: translateX(-50%);
-z-index: 10;
-background: var(–glass); border: 1px solid var(–glass-border);
-backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-border-radius: 16px; padding: 10px 20px;
-display: flex; gap: 20px; align-items: center;
-font-family: ‘JetBrains Mono’; font-size: 11px;
+position: fixed; bottom: 150px; left: 50%; transform: translateX(-50%);
+z-index: 10; display: none;
+background: var(–glass);
+border: 1px solid var(–glass-border);
+-webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+border-radius: 18px; padding: 10px 20px;
+gap: 16px; align-items: center;
+font-size: 12px;
+white-space: nowrap;
 }
-.sun-info .sep { width: 1px; height: 24px; background: var(–glass-border); }
+.sun-info .sep { width: 1px; height: 28px; background: var(–glass-border); }
 .sun-info .label { color: var(–text-dim); font-size: 9px; text-transform: uppercase; letter-spacing: 1px; }
-.sun-info .val { color: var(–sun-gold); font-weight: 600; margin-top: 1px; }
+.sun-info .val { color: var(–sun-gold); font-weight: 700; margin-top: 2px; font-size: 13px; }
 
-/* Status indicator */
+/* Status */
 .status-dot {
-width: 6px; height: 6px; border-radius: 50%;
-display: inline-block; margin-right: 6px;
+width: 7px; height: 7px; border-radius: 50%;
+display: inline-block; margin-right: 5px;
 }
-.status-dot.live { background: #4CAF50; box-shadow: 0 0 8px rgba(76,175,80,0.5); }
+.status-dot.live { background: #34C759; box-shadow: 0 0 6px rgba(52,199,89,0.6); }
 .status-dot.sim { background: var(–sun-gold); }
 
-/* Touch drag hint */
-.drag-hint {
-position: fixed; bottom: 200px; left: 50%; transform: translateX(-50%);
-z-index: 10; font-size: 11px; color: var(–text-dim);
-font-family: ‘JetBrains Mono’;
-opacity: 0; transition: opacity 0.5s;
-pointer-events: none;
+/* Gyro prompt */
+#gyro-prompt {
+position: fixed; inset: 0; z-index: 200;
+display: none; flex-direction: column;
+align-items: center; justify-content: center;
+background: rgba(0,0,0,0.85);
+gap: 16px; padding: 40px; text-align: center;
 }
-.drag-hint.show { opacity: 1; }
+#gyro-prompt p { color: var(–text-dim); font-size: 14px; line-height: 1.5; }
+#gyro-prompt button {
+background: var(–sun-gold); border: none; color: #000;
+font-family: -apple-system, sans-serif; font-weight: 700;
+font-size: 16px; padding: 14px 40px; border-radius: 50px;
+-webkit-appearance: none;
+}
 </style>
 
 </head>
@@ -187,8 +201,16 @@ pointer-events: none;
   <div class="sun-icon-big"></div>
   <h1>Sun Tracker</h1>
   <p>Виж точната позиция на слънцето в реално време. Използва камера, GPS и жироскоп.</p>
-  <button id="start-btn" onclick="init()">Стартирай</button>
-  <p style="font-size:11px; margin-top:8px;">Ще поиска достъп до камера, локация и сензори.</p>
+  <button id="start-btn">Стартирай</button>
+  <p style="font-size:12px; margin-top:4px;">Ще поиска достъп до камера, локация и сензори.</p>
+</div>
+
+<!-- Gyro permission prompt (iOS specific) -->
+
+<div id="gyro-prompt">
+  <p>За AR ефект с въртене на телефона, трябва достъп до сензорите за движение.</p>
+  <button id="gyro-btn">Разреши жироскоп</button>
+  <button style="background:transparent;color:var(--text-dim);font-size:13px;padding:10px;" id="gyro-skip">Пропусни (ще ползвам touch)</button>
 </div>
 
 <!-- Camera -->
@@ -203,21 +225,21 @@ pointer-events: none;
 
 <!-- Compass strip -->
 
-<div class="compass-strip">
+<div class="compass-strip" id="compass-strip">
   <canvas id="compass-canvas"></canvas>
   <div class="compass-needle"></div>
 </div>
 
 <!-- HUD -->
 
-<div class="hud-top" id="hud" style="display:none;">
+<div class="hud-top" id="hud">
   <div class="hud-block">
     <div class="hud-label">Azimuth</div>
     <div class="hud-value" id="hud-az">—</div>
   </div>
   <div class="hud-block">
-    <div class="hud-label">Status</div>
-    <div class="hud-value"><span class="status-dot sim" id="status-dot"></span><span id="hud-status">SIM</span></div>
+    <div class="hud-label">Mode</div>
+    <div class="hud-value"><span class="status-dot sim" id="status-dot"></span><span id="hud-status">TOUCH</span></div>
   </div>
   <div class="hud-block">
     <div class="hud-label">Elevation</div>
@@ -227,7 +249,7 @@ pointer-events: none;
 
 <!-- Sun info pill -->
 
-<div class="sun-info" id="sun-info" style="display:none;">
+<div class="sun-info" id="sun-info">
   <div><div class="label">Изгрев</div><div class="val" id="info-rise">—</div></div>
   <div class="sep"></div>
   <div><div class="label">Залез</div><div class="val" id="info-set">—</div></div>
@@ -237,520 +259,337 @@ pointer-events: none;
 
 <!-- Controls -->
 
-<div class="controls" id="controls" style="display:none;">
+<div class="controls" id="controls">
   <div class="time-display">
     <span id="time-text">—</span>
     <span class="offset" id="time-offset"></span>
     <span class="date-part" id="date-text"></span>
   </div>
-  <div class="scrubber-track">
+  <div class="scrubber-wrap">
     <input type="range" id="time-scrubber" min="-720" max="720" value="0" step="1">
     <button class="btn-now" onclick="resetTime()">СЕГА</button>
   </div>
   <div class="scrubber-labels">
-    <span>-12ч</span><span>сега</span><span>+12ч</span>
+    <span>−12ч</span><span>сега</span><span>+12ч</span>
   </div>
 </div>
 
-<div class="drag-hint" id="drag-hint">← Движи телефона за AR →</div>
-
 <script>
-// ============ SUNCALC (embedded minimal) ============
-const SunCalc = (function() {
-  const rad = Math.PI / 180;
-  const dayMs = 86400000;
-  const J1970 = 2440588;
-  const J2000 = 2451545;
-  const e = rad * 23.4397;
-
-  function toJulian(date) { return date.valueOf() / dayMs - 0.5 + J1970; }
-  function fromJulian(j) { return new Date((j + 0.5 - J1970) * dayMs); }
-  function toDays(date) { return toJulian(date) - J2000; }
-  function rightAscension(l, b) { return Math.atan2(Math.sin(l)*Math.cos(e) - Math.tan(b)*Math.sin(e), Math.cos(l)); }
-  function declination(l, b) { return Math.asin(Math.sin(b)*Math.cos(e) + Math.cos(b)*Math.sin(e)*Math.sin(l)); }
-  function azimuth(H, phi, dec) { return Math.atan2(Math.sin(H), Math.cos(H)*Math.sin(phi) - Math.tan(dec)*Math.cos(phi)); }
-  function altitude(H, phi, dec) { return Math.asin(Math.sin(phi)*Math.sin(dec) + Math.cos(phi)*Math.cos(dec)*Math.cos(H)); }
-  function siderealTime(d, lw) { return rad * (280.16 + 360.9856235 * d) - lw; }
-  function solarMeanAnomaly(d) { return rad * (357.5291 + 0.98560028 * d); }
-  function eclipticLongitude(M) {
-    const C = rad * (1.9148*Math.sin(M) + 0.02*Math.sin(2*M) + 0.0003*Math.sin(3*M));
-    const P = rad * 102.9372;
-    return M + C + P + Math.PI;
-  }
-  function sunCoords(d) {
-    const M = solarMeanAnomaly(d);
-    const L = eclipticLongitude(M);
-    return { dec: declination(L, 0), ra: rightAscension(L, 0) };
-  }
-
-  function getPosition(date, lat, lng) {
-    const lw = rad * -lng;
-    const phi = rad * lat;
-    const d = toDays(date);
-    const c = sunCoords(d);
-    const H = siderealTime(d, lw) - c.ra;
-    return {
-      azimuth: azimuth(H, phi, c.dec) + Math.PI,
-      altitude: altitude(H, phi, c.dec)
-    };
-  }
-
-  function julianCycle(d, lw) { return Math.round(d - 0.0009 - lw / (2*Math.PI)); }
-  function approxTransit(Ht, lw, n) { return 0.0009 + (Ht + lw) / (2*Math.PI) + n; }
-  function solarTransitJ(ds, M, L) { return J2000 + ds + 0.0053*Math.sin(M) - 0.0069*Math.sin(2*L); }
-  function hourAngle(h, phi, d) { return Math.acos((Math.sin(h) - Math.sin(phi)*Math.sin(d)) / (Math.cos(phi)*Math.cos(d))); }
-  function getSetJ(h, lw, phi, dec, n, M, L) {
-    const w = hourAngle(h, phi, dec);
-    const a = approxTransit(w, lw, n);
-    return solarTransitJ(a, M, L);
-  }
-
-  function getTimes(date, lat, lng) {
-    const lw = rad * -lng;
-    const phi = rad * lat;
-    const d = toDays(date);
-    const n = julianCycle(d, lw);
-    const ds = approxTransit(0, lw, n);
-    const M = solarMeanAnomaly(ds + J2000 - J1970 - 0.5);
-    const L = eclipticLongitude(M);
-    const dec = declination(L, 0);
-    const Jnoon = solarTransitJ(ds, M, L);
-    const h0 = rad * -0.833;
-    const Jset = getSetJ(h0, lw, phi, dec, n, M, L);
-    const Jrise = Jnoon - (Jset - Jnoon);
-    return {
-      sunrise: fromJulian(Jrise),
-      sunset: fromJulian(Jset),
-      solarNoon: fromJulian(Jnoon)
-    };
-  }
-
-  return { getPosition, getTimes };
-})();
+// ============ SUNCALC ============
+const SunCalc=(function(){const r=Math.PI/180,dM=864e5,J70=2440588,J00=2451545,e=r*23.4397;function tJ(d){return d.valueOf()/dM-.5+J70}function fJ(j){return new Date((j+.5-J70)*dM)}function tD(d){return tJ(d)-J00}function ra(l,b){return Math.atan2(Math.sin(l)*Math.cos(e)-Math.tan(b)*Math.sin(e),Math.cos(l))}function dec(l,b){return Math.asin(Math.sin(b)*Math.cos(e)+Math.cos(b)*Math.sin(e)*Math.sin(l))}function az(H,p,d){return Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(p)-Math.tan(d)*Math.cos(p))}function alt(H,p,d){return Math.asin(Math.sin(p)*Math.sin(d)+Math.cos(p)*Math.cos(d)*Math.cos(H))}function st(d,l){return r*(280.16+360.9856235*d)-l}function sMA(d){return r*(357.5291+.98560028*d)}function eL(M){return M+r*(1.9148*Math.sin(M)+.02*Math.sin(2*M)+3e-4*Math.sin(3*M))+r*102.9372+Math.PI}function sC(d){const M=sMA(d),L=eL(M);return{dec:dec(L,0),ra:ra(L,0)}}function getPos(date,lat,lng){const lw=r*-lng,phi=r*lat,d=tD(date),c=sC(d),H=st(d,lw)-c.ra;return{azimuth:az(H,phi,c.dec)+Math.PI,altitude:alt(H,phi,c.dec)}}function jC(d,l){return Math.round(d-.0009-l/(2*Math.PI))}function aT(H,l,n){return .0009+(H+l)/(2*Math.PI)+n}function sTJ(ds,M,L){return J00+ds+.0053*Math.sin(M)-.0069*Math.sin(2*L)}function hA(h,p,d){return Math.acos((Math.sin(h)-Math.sin(p)*Math.sin(d))/(Math.cos(p)*Math.cos(d)))}function gSJ(h,l,p,dc,n,M,L){return sTJ(aT(hA(h,p,dc),l,n),M,L)}function getTimes(date,lat,lng){const lw=r*-lng,phi=r*lat,d=tD(date),n=jC(d,lw),ds=aT(0,lw,n),M=sMA(ds+J00-J70-.5),L=eL(M),dc=dec(L,0),Jn=sTJ(ds,M,L),h0=r*-.833,Js=gSJ(h0,lw,phi,dc,n,M,L),Jr=Jn-(Js-Jn);return{sunrise:fJ(Jr),sunset:fJ(Js),solarNoon:fJ(Jn)}}return{getPosition:getPos,getTimes}})();
 
 // ============ STATE ============
-let lat = null, lng = null;
-let heading = 0; // device compass heading (degrees, 0=north)
-let devicePitch = 0;
-let timeOffsetMin = 0;
-let cameraActive = false;
-let gyroActive = false;
-let touchHeading = 0; // fallback: touch-drag heading
-let animId;
+let lat=null,lng=null,heading=0,devicePitch=0,timeOffsetMin=0;
+let cameraActive=false,gyroActive=false,touchHeading=0;
 
-const canvas = document.getElementById('overlay');
-const ctx = canvas.getContext('2d');
-const compassCanvas = document.getElementById('compass-canvas');
-const compassCtx = compassCanvas.getContext('2d');
+const canvas=document.getElementById('overlay');
+const ctx=canvas.getContext('2d');
+const cCanvas=document.getElementById('compass-canvas');
+const cCtx=cCanvas.getContext('2d');
 
-function resize() {
-  canvas.width = window.innerWidth * devicePixelRatio;
-  canvas.height = window.innerHeight * devicePixelRatio;
-  canvas.style.width = window.innerWidth + 'px';
-  canvas.style.height = window.innerHeight + 'px';
-  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-
-  compassCanvas.width = window.innerWidth * devicePixelRatio;
-  compassCanvas.height = 24 * devicePixelRatio;
-  compassCanvas.style.width = window.innerWidth + 'px';
-  compassCanvas.style.height = '24px';
-  compassCtx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+function resize(){
+  const dpr=window.devicePixelRatio||1;
+  canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr;
+  canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  cCanvas.width=innerWidth*dpr;cCanvas.height=24*dpr;
+  cCanvas.style.width=innerWidth+'px';cCanvas.style.height='24px';
+  cCtx.setTransform(dpr,0,0,dpr,0,0);
 }
-window.addEventListener('resize', resize);
-resize();
+addEventListener('resize',resize);resize();
 
 // ============ INIT ============
-async function init() {
+document.getElementById('start-btn').addEventListener('click', async function(){
   document.getElementById('perm-screen').classList.add('hidden');
-  document.getElementById('hud').style.display = 'flex';
-  document.getElementById('sun-info').style.display = 'flex';
-  document.getElementById('controls').style.display = 'block';
 
   // GPS
-  try {
-    const pos = await new Promise((res, rej) =>
-      navigator.geolocation.getCurrentPosition(res, rej, { enableHighAccuracy: true, timeout: 10000 })
-    );
-    lat = pos.coords.latitude;
-    lng = pos.coords.longitude;
-  } catch(e) {
-    // Default: Sofia, Bulgaria
-    lat = 42.6977; lng = 23.3219;
-  }
+  try{
+    const p=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{enableHighAccuracy:true,timeout:10000}));
+    lat=p.coords.latitude;lng=p.coords.longitude;
+  }catch(e){lat=42.6977;lng=23.3219;}
 
   // Camera
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }
-    });
-    const video = document.getElementById('camera');
-    video.srcObject = stream;
-    video.style.display = 'block';
-    document.getElementById('sky-sim').style.display = 'none';
-    cameraActive = true;
-  } catch(e) {
-    document.getElementById('camera').style.display = 'none';
-    document.getElementById('sky-sim').style.display = 'block';
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});
+    const v=document.getElementById('camera');v.srcObject=s;v.style.display='block';
+    document.getElementById('sky-sim').style.display='none';
+    cameraActive=true;
+  }catch(e){
+    document.getElementById('camera').style.display='none';
+    document.getElementById('sky-sim').style.display='block';
   }
 
-  // Gyroscope / Device Orientation
-  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-    try {
-      const perm = await DeviceOrientationEvent.requestPermission();
-      if (perm === 'granted') setupGyro();
-    } catch(e) {}
+  // Show UI
+  document.getElementById('hud').style.display='flex';
+  document.getElementById('sun-info').style.display='flex';
+  document.getElementById('controls').style.display='block';
+  document.getElementById('compass-strip').style.display='flex';
+
+  // Gyroscope — iOS needs separate user gesture
+  if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+    // iOS 13+ — show gyro prompt
+    document.getElementById('gyro-prompt').style.display='flex';
+    document.getElementById('gyro-btn').addEventListener('click',async function(){
+      try{
+        const perm=await DeviceOrientationEvent.requestPermission();
+        if(perm==='granted') setupGyro();
+      }catch(e){}
+      document.getElementById('gyro-prompt').style.display='none';
+    });
+    document.getElementById('gyro-skip').addEventListener('click',function(){
+      document.getElementById('gyro-prompt').style.display='none';
+    });
   } else {
+    // Android / desktop — just try
     setupGyro();
   }
 
-  // Touch fallback for heading
   setupTouchDrag();
 
-  // Time scrubber
-  document.getElementById('time-scrubber').addEventListener('input', (e) => {
-    timeOffsetMin = parseInt(e.target.value);
+  document.getElementById('time-scrubber').addEventListener('input',(e)=>{
+    timeOffsetMin=parseInt(e.target.value);
   });
-
-  // Show drag hint briefly
-  const hint = document.getElementById('drag-hint');
-  hint.classList.add('show');
-  setTimeout(() => hint.classList.remove('show'), 3000);
 
   loop();
-}
+});
 
-function setupGyro() {
-  window.addEventListener('deviceorientation', (e) => {
-    if (e.webkitCompassHeading !== undefined) {
-      heading = e.webkitCompassHeading;
-    } else if (e.alpha !== null) {
-      heading = 360 - e.alpha;
+function setupGyro(){
+  addEventListener('deviceorientation',(e)=>{
+    if(e.webkitCompassHeading!==undefined){
+      heading=e.webkitCompassHeading;
+    }else if(e.alpha!==null){
+      heading=(360-e.alpha)%360;
     }
-    if (e.beta !== null) devicePitch = e.beta;
-    gyroActive = true;
-    document.getElementById('status-dot').className = 'status-dot live';
-    document.getElementById('hud-status').textContent = 'LIVE';
-  }, true);
-}
-
-function setupTouchDrag() {
-  let startX = 0, startHeading = 0;
-  canvas.addEventListener('touchstart', (e) => {
-    if (e.touches.length === 1) {
-      startX = e.touches[0].clientX;
-      startHeading = gyroActive ? heading : touchHeading;
+    if(e.beta!==null) devicePitch=e.beta;
+    if(!gyroActive){
+      gyroActive=true;
+      document.getElementById('status-dot').className='status-dot live';
+      document.getElementById('hud-status').textContent='GYRO';
     }
-  });
-  canvas.addEventListener('touchmove', (e) => {
-    if (!gyroActive && e.touches.length === 1) {
-      const dx = e.touches[0].clientX - startX;
-      touchHeading = (startHeading - dx * 0.3 + 360) % 360;
+  },true);
+}
+
+function setupTouchDrag(){
+  let sX=0,sH=0;
+  canvas.addEventListener('touchstart',(e)=>{
+    if(e.touches.length===1){sX=e.touches[0].clientX;sH=gyroActive?heading:touchHeading;}
+  },{passive:true});
+  canvas.addEventListener('touchmove',(e)=>{
+    if(!gyroActive&&e.touches.length===1){
+      const dx=e.touches[0].clientX-sX;
+      touchHeading=(sH-dx*0.4+360)%360;
     }
-  });
+  },{passive:true});
 }
 
-function resetTime() {
-  timeOffsetMin = 0;
-  document.getElementById('time-scrubber').value = 0;
+function resetTime(){
+  timeOffsetMin=0;
+  document.getElementById('time-scrubber').value=0;
 }
 
-// ============ RENDER LOOP ============
-function loop() {
-  if (!lat) { animId = requestAnimationFrame(loop); return; }
+// ============ RENDER ============
+function loop(){
+  if(!lat){requestAnimationFrame(loop);return;}
 
-  const now = new Date(Date.now() + timeOffsetMin * 60000);
-  const sun = SunCalc.getPosition(now, lat, lng);
-  const times = SunCalc.getTimes(now, lat, lng);
+  const now=new Date(Date.now()+timeOffsetMin*60000);
+  const sun=SunCalc.getPosition(now,lat,lng);
+  const times=SunCalc.getTimes(now,lat,lng);
 
-  const sunAzDeg = sun.azimuth * 180 / Math.PI; // 0=south, clockwise... actually SunCalc returns 0=south
-  // SunCalc azimuth: 0 = south, π = north, measured clockwise from south
-  // Convert to compass: 0=north
-  const sunCompass = (sunAzDeg + 180 + 360) % 360;
-  const sunElDeg = sun.altitude * 180 / Math.PI;
+  const sunAzDeg=sun.azimuth*180/Math.PI;
+  const sunCompass=(sunAzDeg+180+360)%360;
+  const sunElDeg=sun.altitude*180/Math.PI;
+  const curHead=gyroActive?heading:touchHeading;
 
-  const currentHeading = gyroActive ? heading : touchHeading;
+  // HUD
+  document.getElementById('hud-az').textContent=sunCompass.toFixed(1)+'°';
+  document.getElementById('hud-el').textContent=sunElDeg.toFixed(1)+'°';
 
-  // Update HUD
-  document.getElementById('hud-az').textContent = sunCompass.toFixed(1) + '°';
-  document.getElementById('hud-el').textContent = sunElDeg.toFixed(1) + '°';
+  // Time
+  document.getElementById('time-text').textContent=now.toLocaleTimeString('bg-BG',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  document.getElementById('date-text').textContent=now.toLocaleDateString('bg-BG',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  if(timeOffsetMin!==0){
+    const s=timeOffsetMin>0?'+':'';
+    document.getElementById('time-offset').textContent='('+s+(timeOffsetMin/60).toFixed(1)+'ч)';
+  }else{document.getElementById('time-offset').textContent='';}
 
-  // Time display
-  const timeStr = now.toLocaleTimeString('bg-BG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-  const dateStr = now.toLocaleDateString('bg-BG', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-  document.getElementById('time-text').textContent = timeStr;
-  document.getElementById('date-text').textContent = dateStr;
-  if (timeOffsetMin !== 0) {
-    const sign = timeOffsetMin > 0 ? '+' : '';
-    const hrs = (timeOffsetMin / 60).toFixed(1);
-    document.getElementById('time-offset').textContent = `(${sign}${hrs}ч)`;
-  } else {
-    document.getElementById('time-offset').textContent = '';
-  }
+  // Info
+  document.getElementById('info-rise').textContent=fmtT(times.sunrise);
+  document.getElementById('info-set').textContent=fmtT(times.sunset);
+  document.getElementById('info-noon').textContent=fmtT(times.solarNoon);
 
-  // Sun times info
-  document.getElementById('info-rise').textContent = formatTime(times.sunrise);
-  document.getElementById('info-set').textContent = formatTime(times.sunset);
-  document.getElementById('info-noon').textContent = formatTime(times.solarNoon);
+  // Sky sim
+  if(!cameraActive) updateSky(sunElDeg);
 
-  // Sky simulation background
-  if (!cameraActive) {
-    updateSkyGradient(sunElDeg);
-  }
+  drawScene(sunCompass,sunElDeg,curHead);
+  drawCompass(curHead,sunCompass);
 
-  // Draw
-  drawScene(sunCompass, sunElDeg, currentHeading);
-  drawCompass(currentHeading, sunCompass);
-
-  animId = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
 
-function formatTime(d) {
-  if (isNaN(d.getTime())) return '—';
-  return d.toLocaleTimeString('bg-BG', { hour: '2-digit', minute: '2-digit' });
+function fmtT(d){return isNaN(d.getTime())?'—':d.toLocaleTimeString('bg-BG',{hour:'2-digit',minute:'2-digit'});}
+
+function updateSky(el){
+  const s=document.getElementById('sky-sim');
+  let g;
+  if(el>10) g='linear-gradient(to bottom,#0a1628,#1a3a5c,#4a90d9)';
+  else if(el>0) g='linear-gradient(to bottom,#0f1b33,#2d4a7a,#d4775a)';
+  else if(el>-6) g='linear-gradient(to bottom,#0a0f1e,#1a2744,#c45a3a)';
+  else if(el>-12) g='linear-gradient(to bottom,#060a14,#0f1728,#3a2040)';
+  else g='linear-gradient(to bottom,#020408,#060a14,#0a0f1e)';
+  s.style.background=g;
 }
 
-function updateSkyGradient(elev) {
-  const sky = document.getElementById('sky-sim');
-  let top, mid, bot;
-  if (elev > 10) {
-    top = '#0a1628'; mid = '#1a3a5c'; bot = '#4a90d9';
-  } else if (elev > 0) {
-    top = '#0f1b33'; mid = '#2d4a7a'; bot = '#d4775a';
-  } else if (elev > -6) {
-    top = '#0a0f1e'; mid = '#1a2744'; bot = '#c45a3a';
-  } else if (elev > -12) {
-    top = '#060a14'; mid = '#0f1728'; bot = '#3a2040';
-  } else {
-    top = '#020408'; mid = '#060a14'; bot = '#0a0f1e';
-  }
-  sky.style.background = `linear-gradient(to bottom, ${top} 0%, ${mid} 50%, ${bot} 100%)`;
-}
+function drawScene(sunAz,sunEl,camH){
+  const W=innerWidth,H=innerHeight;
+  ctx.clearRect(0,0,W,H);
 
-function drawScene(sunAz, sunEl, camHeading) {
-  const W = window.innerWidth;
-  const H = window.innerHeight;
-  ctx.clearRect(0, 0, W, H);
+  const hFov=70,vFov=hFov*(H/W);
+  let dAz=sunAz-camH;
+  while(dAz>180)dAz-=360;
+  while(dAz<-180)dAz+=360;
 
-  // Horizontal FOV ~70° for iPhone 11 wide camera
-  const hFov = 70;
-  const vFov = hFov * (H / W);
+  const sx=W/2+(dAz/hFov)*W;
+  const pitch=gyroActive?(devicePitch-45):15;
+  const sy=H/2-((sunEl-pitch)/vFov)*H;
 
-  // Angular difference between camera heading and sun azimuth
-  let dAz = sunAz - camHeading;
-  // Normalize to -180..180
-  while (dAz > 180) dAz -= 360;
-  while (dAz < -180) dAz += 360;
-
-  // Screen position
-  const sx = W / 2 + (dAz / hFov) * W;
-  // Elevation: center of screen = devicePitch (or 0 for sim)
-  const pitch = gyroActive ? (devicePitch - 45) : 15; // typical phone hold ~45° from flat
-  const sy = H / 2 - ((sunEl - pitch) / vFov) * H;
-
-  // Draw horizon line
-  const horizonY = H / 2 + (pitch / vFov) * H;
-  ctx.strokeStyle = 'rgba(255,255,255,0.15)';
-  ctx.lineWidth = 1;
-  ctx.setLineDash([8, 8]);
-  ctx.beginPath();
-  ctx.moveTo(0, horizonY);
-  ctx.lineTo(W, horizonY);
-  ctx.stroke();
+  // Horizon
+  const hY=H/2+(pitch/vFov)*H;
+  ctx.save();
+  ctx.strokeStyle='rgba(255,255,255,0.2)';
+  ctx.lineWidth=1;
+  ctx.setLineDash([6,6]);
+  ctx.beginPath();ctx.moveTo(0,hY);ctx.lineTo(W,hY);ctx.stroke();
   ctx.setLineDash([]);
+  ctx.restore();
 
-  // Draw cardinal directions on horizon
-  const cardinals = [
-    { label: 'N', angle: 0 }, { label: 'NE', angle: 45 },
-    { label: 'E', angle: 90 }, { label: 'SE', angle: 135 },
-    { label: 'S', angle: 180 }, { label: 'SW', angle: 225 },
-    { label: 'W', angle: 270 }, { label: 'NW', angle: 315 }
-  ];
-  ctx.font = '11px "JetBrains Mono"';
-  ctx.textAlign = 'center';
-  cardinals.forEach(c => {
-    let d = c.angle - camHeading;
-    while (d > 180) d -= 360;
-    while (d < -180) d += 360;
-    const cx = W / 2 + (d / hFov) * W;
-    if (cx > -20 && cx < W + 20) {
-      ctx.fillStyle = 'rgba(255,255,255,0.25)';
-      ctx.fillText(c.label, cx, horizonY + 16);
-      ctx.beginPath();
-      ctx.moveTo(cx, horizonY - 6);
-      ctx.lineTo(cx, horizonY + 2);
-      ctx.strokeStyle = 'rgba(255,255,255,0.2)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
+  // Cardinals on horizon
+  const cards=[{l:'N',a:0},{l:'NE',a:45},{l:'E',a:90},{l:'SE',a:135},{l:'S',a:180},{l:'SW',a:225},{l:'W',a:270},{l:'NW',a:315}];
+  ctx.font='600 11px -apple-system, sans-serif';ctx.textAlign='center';
+  cards.forEach(c=>{
+    let d=c.a-camH;while(d>180)d-=360;while(d<-180)d+=360;
+    const cx=W/2+(d/hFov)*W;
+    if(cx>-20&&cx<W+20){
+      ctx.fillStyle='rgba(255,255,255,0.3)';
+      ctx.fillText(c.l,cx,hY+18);
+      ctx.strokeStyle='rgba(255,255,255,0.15)';ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(cx,hY-5);ctx.lineTo(cx,hY+3);ctx.stroke();
     }
   });
 
-  // Sun path arc (24h)
-  ctx.beginPath();
-  ctx.strokeStyle = 'rgba(255, 184, 0, 0.2)';
-  ctx.lineWidth = 1.5;
-  const baseTime = new Date(Date.now() + timeOffsetMin * 60000);
-  const startOfDay = new Date(baseTime);
-  startOfDay.setHours(0, 0, 0, 0);
-  let first = true;
-  for (let m = 0; m < 1440; m += 5) {
-    const t = new Date(startOfDay.getTime() + m * 60000);
-    const sp = SunCalc.getPosition(t, lat, lng);
-    const spAz = (sp.azimuth * 180 / Math.PI + 180 + 360) % 360;
-    const spEl = sp.altitude * 180 / Math.PI;
-    let da = spAz - camHeading;
-    while (da > 180) da -= 360;
-    while (da < -180) da += 360;
-    const px = W / 2 + (da / hFov) * W;
-    const py = H / 2 - ((spEl - pitch) / vFov) * H;
-    if (px > -100 && px < W + 100) {
-      if (first) { ctx.moveTo(px, py); first = false; }
-      else ctx.lineTo(px, py);
-    } else { first = true; }
+  // Sun path arc
+  ctx.beginPath();ctx.strokeStyle='rgba(255,184,0,0.25)';ctx.lineWidth=1.5;
+  const base=new Date(Date.now()+timeOffsetMin*60000);
+  const sod=new Date(base);sod.setHours(0,0,0,0);
+  let first=true;
+  for(let m=0;m<1440;m+=5){
+    const t=new Date(sod.getTime()+m*60000);
+    const sp=SunCalc.getPosition(t,lat,lng);
+    const spAz=(sp.azimuth*180/Math.PI+180+360)%360;
+    const spEl=sp.altitude*180/Math.PI;
+    let da=spAz-camH;while(da>180)da-=360;while(da<-180)da+=360;
+    const px=W/2+(da/hFov)*W,py=H/2-((spEl-pitch)/vFov)*H;
+    if(px>-100&&px<W+100){if(first){ctx.moveTo(px,py);first=false;}else ctx.lineTo(px,py);}
+    else first=true;
   }
   ctx.stroke();
 
-  // Sunrise/Sunset markers on arc
-  [{ t: 'sunrise', label: '☀↑' }, { t: 'sunset', label: '☀↓' }].forEach(ev => {
-    const times = SunCalc.getTimes(baseTime, lat, lng);
-    const tt = times[ev.t];
-    if (isNaN(tt.getTime())) return;
-    const sp = SunCalc.getPosition(tt, lat, lng);
-    const spAz = (sp.azimuth * 180 / Math.PI + 180 + 360) % 360;
-    let da = spAz - camHeading;
-    while (da > 180) da -= 360;
-    while (da < -180) da += 360;
-    const px = W / 2 + (da / hFov) * W;
-    const py = horizonY;
-    if (px > -50 && px < W + 50) {
-      ctx.fillStyle = 'rgba(255, 140, 0, 0.7)';
-      ctx.font = '14px sans-serif';
-      ctx.fillText(ev.label, px, py - 10);
+  // Sunrise/Sunset markers
+  [{k:'sunrise',l:'↑ Изгрев'},{k:'sunset',l:'↓ Залез'}].forEach(ev=>{
+    const tt=SunCalc.getTimes(base,lat,lng)[ev.k];
+    if(isNaN(tt.getTime()))return;
+    const sp=SunCalc.getPosition(tt,lat,lng);
+    const spAz=(sp.azimuth*180/Math.PI+180+360)%360;
+    let da=spAz-camH;while(da>180)da-=360;while(da<-180)da+=360;
+    const px=W/2+(da/hFov)*W;
+    if(px>-50&&px<W+50){
+      ctx.fillStyle='rgba(255,140,0,0.8)';
+      ctx.font='600 11px -apple-system, sans-serif';
+      ctx.fillText(ev.l,px,hY-10);
+      ctx.beginPath();ctx.arc(px,hY,3,0,Math.PI*2);ctx.fill();
     }
   });
 
-  // Sun visibility check
-  if (sx < -60 || sx > W + 60) {
-    // Draw arrow indicator
-    const arrowX = sx < 0 ? 30 : W - 30;
-    const arrowY = Math.max(80, Math.min(H - 200, sy));
-    ctx.save();
-    ctx.fillStyle = 'rgba(255, 184, 0, 0.7)';
+  // Sun or arrow
+  if(sx<-50||sx>W+50){
+    const aX=sx<0?28:W-28;
+    const aY=Math.max(100,Math.min(H-220,sy));
+    ctx.save();ctx.fillStyle='rgba(255,184,0,0.8)';
     ctx.beginPath();
-    if (sx < 0) {
-      ctx.moveTo(arrowX - 8, arrowY);
-      ctx.lineTo(arrowX + 4, arrowY - 8);
-      ctx.lineTo(arrowX + 4, arrowY + 8);
-    } else {
-      ctx.moveTo(arrowX + 8, arrowY);
-      ctx.lineTo(arrowX - 4, arrowY - 8);
-      ctx.lineTo(arrowX - 4, arrowY + 8);
-    }
+    if(sx<0){ctx.moveTo(aX-10,aY);ctx.lineTo(aX+4,aY-9);ctx.lineTo(aX+4,aY+9);}
+    else{ctx.moveTo(aX+10,aY);ctx.lineTo(aX-4,aY-9);ctx.lineTo(aX-4,aY+9);}
     ctx.fill();
-    ctx.font = '10px "JetBrains Mono"';
-    ctx.textAlign = 'center';
-    ctx.fillText(Math.abs(dAz).toFixed(0) + '°', arrowX, arrowY + 22);
+    ctx.font='600 11px -apple-system, sans-serif';ctx.textAlign='center';
+    ctx.fillText(Math.abs(dAz).toFixed(0)+'°',aX,aY+24);
     ctx.restore();
   } else {
-    // Draw sun
-    drawSun(ctx, sx, sy, sunEl);
+    drawSun(sx,sy,sunEl);
   }
 }
 
-function drawSun(ctx, x, y, elev) {
-  const r = 22;
-  const belowHorizon = elev < 0;
-  const alpha = belowHorizon ? 0.35 : 1;
+function drawSun(x,y,el){
+  const r=24,below=el<0,a=below?0.35:1;
 
   // Outer glow
-  const grad = ctx.createRadialGradient(x, y, r * 0.3, x, y, r * 4);
-  grad.addColorStop(0, `rgba(255, 200, 50, ${0.3 * alpha})`);
-  grad.addColorStop(0.5, `rgba(255, 140, 0, ${0.1 * alpha})`);
-  grad.addColorStop(1, 'rgba(255, 140, 0, 0)');
-  ctx.fillStyle = grad;
-  ctx.beginPath();
-  ctx.arc(x, y, r * 4, 0, Math.PI * 2);
-  ctx.fill();
+  const g1=ctx.createRadialGradient(x,y,r*.2,x,y,r*4);
+  g1.addColorStop(0,'rgba(255,200,50,'+(0.35*a)+')');
+  g1.addColorStop(0.5,'rgba(255,140,0,'+(0.12*a)+')');
+  g1.addColorStop(1,'rgba(255,140,0,0)');
+  ctx.fillStyle=g1;ctx.beginPath();ctx.arc(x,y,r*4,0,Math.PI*2);ctx.fill();
 
   // Inner glow
-  const grad2 = ctx.createRadialGradient(x, y, 0, x, y, r * 1.5);
-  grad2.addColorStop(0, `rgba(255, 240, 180, ${0.6 * alpha})`);
-  grad2.addColorStop(1, `rgba(255, 184, 0, ${0.15 * alpha})`);
-  ctx.fillStyle = grad2;
-  ctx.beginPath();
-  ctx.arc(x, y, r * 1.5, 0, Math.PI * 2);
-  ctx.fill();
+  const g2=ctx.createRadialGradient(x,y,0,x,y,r*1.5);
+  g2.addColorStop(0,'rgba(255,240,180,'+(0.7*a)+')');
+  g2.addColorStop(1,'rgba(255,184,0,'+(0.15*a)+')');
+  ctx.fillStyle=g2;ctx.beginPath();ctx.arc(x,y,r*1.5,0,Math.PI*2);ctx.fill();
 
   // Core
-  ctx.fillStyle = belowHorizon
-    ? 'rgba(255, 184, 0, 0.4)'
-    : '#FFB800';
-  ctx.shadowColor = 'rgba(255, 184, 0, 0.8)';
-  ctx.shadowBlur = belowHorizon ? 10 : 30;
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.shadowBlur = 0;
+  ctx.save();
+  ctx.fillStyle=below?'rgba(255,184,0,0.4)':'#FFB800';
+  ctx.shadowColor='rgba(255,184,0,0.8)';ctx.shadowBlur=below?8:25;
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+  ctx.restore();
 
   // Label
-  ctx.font = '600 11px "JetBrains Mono"';
-  ctx.fillStyle = `rgba(255, 255, 255, ${0.8 * alpha})`;
-  ctx.textAlign = 'center';
-  ctx.fillText('SUN', x, y + r + 18);
+  ctx.font='700 12px -apple-system, sans-serif';
+  ctx.fillStyle='rgba(255,255,255,'+(0.85*a)+')';
+  ctx.textAlign='center';ctx.fillText('☀︎',x,y+r+18);
 
-  if (belowHorizon) {
-    ctx.font = '10px "JetBrains Mono"';
-    ctx.fillStyle = 'rgba(255,184,0,0.5)';
-    ctx.fillText('(под хоризонта)', x, y + r + 32);
+  if(below){
+    ctx.font='11px -apple-system, sans-serif';
+    ctx.fillStyle='rgba(255,184,0,0.5)';
+    ctx.fillText('под хоризонта',x,y+r+34);
   }
 }
 
-function drawCompass(heading, sunAz) {
-  const W = window.innerWidth;
-  const H = 24;
-  compassCtx.clearRect(0, 0, W, H);
-  compassCtx.font = '9px "JetBrains Mono"';
-  compassCtx.textAlign = 'center';
+function drawCompass(head,sunAz){
+  const W=innerWidth,H=24;
+  cCtx.clearRect(0,0,W,H);
+  const ppd=W/70;
+  cCtx.font='600 9px -apple-system, sans-serif';cCtx.textAlign='center';
 
-  const pxPerDeg = W / 70; // match hFov
-  for (let deg = 0; deg < 360; deg += 5) {
-    let d = deg - heading;
-    while (d > 180) d -= 360;
-    while (d < -180) d += 360;
-    const px = W / 2 + d * pxPerDeg;
-    if (px < -20 || px > W + 20) continue;
-
-    if (deg % 30 === 0) {
-      const labels = { 0: 'N', 90: 'E', 180: 'S', 270: 'W' };
-      compassCtx.fillStyle = labels[deg] ? 'rgba(255,255,255,0.7)' : 'rgba(255,255,255,0.3)';
-      compassCtx.fillText(labels[deg] || deg + '°', px, 10);
-      compassCtx.strokeStyle = 'rgba(255,255,255,0.3)';
-      compassCtx.beginPath();
-      compassCtx.moveTo(px, 14);
-      compassCtx.lineTo(px, H);
-      compassCtx.stroke();
-    } else if (deg % 10 === 0) {
-      compassCtx.strokeStyle = 'rgba(255,255,255,0.12)';
-      compassCtx.beginPath();
-      compassCtx.moveTo(px, 18);
-      compassCtx.lineTo(px, H);
-      compassCtx.stroke();
+  for(let deg=0;deg<360;deg+=5){
+    let d=deg-head;while(d>180)d-=360;while(d<-180)d+=360;
+    const px=W/2+d*ppd;
+    if(px<-20||px>W+20)continue;
+    if(deg%30===0){
+      const lb={0:'N',90:'E',180:'S',270:'W'};
+      cCtx.fillStyle=lb[deg]?'rgba(255,255,255,0.8)':'rgba(255,255,255,0.35)';
+      cCtx.fillText(lb[deg]||deg+'°',px,10);
+      cCtx.strokeStyle='rgba(255,255,255,0.25)';
+      cCtx.beginPath();cCtx.moveTo(px,14);cCtx.lineTo(px,H);cCtx.stroke();
+    }else if(deg%10===0){
+      cCtx.strokeStyle='rgba(255,255,255,0.1)';
+      cCtx.beginPath();cCtx.moveTo(px,18);cCtx.lineTo(px,H);cCtx.stroke();
     }
   }
-
-  // Sun marker on compass
-  let sd = sunAz - heading;
-  while (sd > 180) sd -= 360;
-  while (sd < -180) sd += 360;
-  const sunPx = W / 2 + sd * pxPerDeg;
-  if (sunPx > 0 && sunPx < W) {
-    compassCtx.fillStyle = 'rgba(255,184,0,0.9)';
-    compassCtx.beginPath();
-    compassCtx.arc(sunPx, 20, 3, 0, Math.PI * 2);
-    compassCtx.fill();
+  // Sun on compass
+  let sd=sunAz-head;while(sd>180)sd-=360;while(sd<-180)sd+=360;
+  const sp=W/2+sd*ppd;
+  if(sp>0&&sp<W){
+    cCtx.fillStyle='rgba(255,184,0,0.9)';
+    cCtx.beginPath();cCtx.arc(sp,20,4,0,Math.PI*2);cCtx.fill();
   }
 }
-
-// Auto-start if no permissions needed (desktop preview)
 </script>
 
 </body>
