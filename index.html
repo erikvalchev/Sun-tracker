@@ -285,8 +285,9 @@ const SunCalc=(function(){const r=Math.PI/180,dM=864e5,J70=2440588,J00=2451545,e
 let lat=null,lng=null,heading=0,smoothHeading=0,devicePitch=0,smoothPitch=0,timeOffsetMin=0;
 let cameraActive=false,gyroActive=false,touchHeading=0;
 let calibrationOffset=0;
-const MAG_DECL=5.5; // magnetic declination Sofia ~5.5° east
-const SMOOTH=0.12; // low-pass filter strength
+const MAG_DECL=5.5;
+const SMOOTH_HEAD=0.1; // slow for compass stability
+const SMOOTH_PITCH=0.4; // fast for vertical responsiveness
 
 const canvas=document.getElementById('overlay');
 const ctx=canvas.getContext('2d');
@@ -383,14 +384,12 @@ function setupGyro(){
     }
     // Apply magnetic declination correction
     raw=(raw+MAG_DECL+360)%360;
-    // Low-pass filter for heading (handle 0/360 wraparound)
     let diff=raw-smoothHeading;
     if(diff>180)diff-=360;if(diff<-180)diff+=360;
-    smoothHeading=(smoothHeading+diff*SMOOTH+360)%360;
+    smoothHeading=(smoothHeading+diff*SMOOTH_HEAD+360)%360;
     heading=smoothHeading;
-    // Smooth pitch
     if(e.beta!==null){
-      smoothPitch+=(e.beta-smoothPitch)*SMOOTH;
+      smoothPitch+=(e.beta-smoothPitch)*SMOOTH_PITCH;
       devicePitch=smoothPitch;
     }
     if(!gyroActive){
@@ -475,7 +474,7 @@ function drawScene(sunAz,sunEl,camH){
   const W=innerWidth,H=innerHeight;
   ctx.clearRect(0,0,W,H);
 
-  const hFov=70,vFov=hFov*(H/W);
+  const hFov=55,vFov=73; // iPhone 11 portrait: ~55° horizontal, ~73° vertical
   let dAz=sunAz-camH;
   while(dAz>180)dAz-=360;
   while(dAz<-180)dAz+=360;
@@ -596,7 +595,7 @@ function drawSun(x,y,el){
 function drawCompass(head,sunAz){
   const W=innerWidth,H=24;
   cCtx.clearRect(0,0,W,H);
-  const ppd=W/70;
+  const ppd=W/55;
   cCtx.font='600 9px -apple-system, sans-serif';cCtx.textAlign='center';
 
   for(let deg=0;deg<360;deg+=5){
